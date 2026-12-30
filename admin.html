@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Адмінка сайту АН «Централ» (прототип)</title>
+<meta name="claude:search" content="Прототип панелі керування сайтом агенції нерухомості: таблиця об'єктів, форма додавання квартири чи будинку з фото й точкою на карті, редактор статей, SEO-заголовки сторінок, контакти. Схоже на адмінку WordPress або CRM.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light;--red:#d7141e;--red2:#a80f17;--ink:#1d1d1f;--mute:#62626a;--line:#e6e3e3;--soft:#fbf3f3;--bg:#f6f5f4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+aside{background:#1d1d1f;color:#ddd;padding:18px 12px;position:sticky;top:0;height:100vh}
+aside .lg{display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:18px;margin:0 6px 20px}
+aside .lg svg{width:34px;height:34px}
+aside button{display:block;width:100%;text-align:left;background:none;border:0;color:#ddd;font:inherit;padding:11px 12px;border-radius:9px;cursor:pointer;min-height:44px}
+aside button:hover{background:#2c2c30}aside button[aria-current=true]{background:var(--red);color:#fff;font-weight:700}
+aside a{display:block;color:#aaa;margin:18px 12px 0;font-size:14px}
+main{padding:22px 26px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:22px 0 10px}
+.demo{background:#fff7d6;border:1px solid #ecd48a;color:#5a4500;border-radius:10px;padding:10px 14px;margin:0 0 18px;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.btn:hover{background:var(--red2)}.btn.o{background:#fff;color:var(--red2);border:1px solid var(--red)}.btn.s{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;padding:9px 11px;border:1px solid #d6d2d2;border-radius:9px;background:#fff;width:100%;min-height:44px}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 4px}
+.f{margin-bottom:14px}.hint{font-size:13px;color:var(--mute);margin-top:3px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:start}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600;background:#faf9f9}
+td img{width:64px;height:48px;object-fit:cover;border-radius:6px;display:block}
+.st{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.st.active{background:#e5f6ea;color:#1c6b33}.st.sold{background:#eee;color:#555}.st.hidden{background:#fff1d6;color:#7a5300}.st.draft{background:#fff1d6;color:#7a5300}.st.published{background:#e5f6ea;color:#1c6b33}
+.lnk{background:none;border:0;color:var(--red2);font:inherit;font-weight:600;cursor:pointer;padding:6px;min-height:36px}
+#pmap{height:320px;border-radius:12px;border:1px solid var(--line)}
+.snip{font-family:Arial,sans-serif;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.snip .u{color:#1a6b2a;font-size:13px}.snip .t{color:#1a0dab;font-size:18px;line-height:1.3;margin:2px 0}.snip .d{color:#4d5156;font-size:14px}
+.cnt{font-size:12px;color:var(--mute)}.cnt.bad{color:var(--red2);font-weight:700}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs img{width:86px;height:64px;object-fit:cover;border-radius:8px}
+.tb{display:flex;gap:6px;margin-bottom:6px}.tb button{min-height:36px}
+.ed{min-height:220px;border:1px solid #d6d2d2;border-radius:9px;padding:10px 12px;background:#fff}
+.toast{position:fixed;right:20px;bottom:20px;background:#1d1d1f;color:#fff;padding:12px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.scroll{overflow-x:auto}
+.pin{width:18px;height:18px;border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.pin.g{background:#888}
+@media(max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px;padding:10px}aside .lg{width:100%;margin-bottom:6px}aside button{width:auto}aside a{margin:8px}.two,.grid2,.grid3{grid-template-columns:1fr}main{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="app">
+<aside><div class="lg"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#d7141e"/><circle cx="24" cy="24" r="17" fill="#fff"/><circle cx="24" cy="24" r="13.5" fill="#d7141e"/><path d="M24 14.5 14.5 22.6h2.6v9.4h13.8v-9.4h2.6z" fill="#fff"/><path d="M21.7 32v-5.6h4.6V32z" fill="#d7141e"/></svg> CENTRAL</div>
+<nav aria-label="Розділи адмінки">
+<button data-v="objects" aria-current="true">Об'єкти</button>
+<button data-v="edit">+ Додати об'єкт</button>
+<button data-v="articles">Статті й новини</button>
+<button data-v="pages">Сторінки й SEO</button>
+<button data-v="reviews">Відгуки</button>
+<button data-v="team">Команда</button>
+<button data-v="settings">Контакти й налаштування</button></nav>
+<a href="index.html">← На сайт</a></aside>
+<main id="m"></main></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>{
+const SEED={"objects": [{"id": 6892, "kind": "kv", "rooms": 3, "price": 75000, "area": 56, "floor": "3/5", "district": "район заводу «Прогрес»", "street": "", "house": "", "text": "Квартира з новим сучасним євроремонтом. Залишаються меблі та побутова техніка, можна одразу заїжджати. Поруч вокзал, ринок, магазини й зупинки громадського транспорту.", "feats": ["Євроремонт", "Меблі й техніка", "Поруч вокзал і ринок"], "status": "active", "img": "img/c/6892.webp", "ll": null, "exact": false}, {"id": 6819, "kind": "kv", "rooms": 1, "price": 45000, "area": 36, "floor": "9/9", "district": "Червона Гора", "street": "", "house": "", "text": "Панельний будинок, планування «чешка». Новий сучасний євроремонт.", "feats": ["Новий ремонт", "Планування «чешка»", "Балкон"], "status": "active", "img": "img/c/6819.webp", "ll": [49.87865, 28.59009], "exact": false}, {"id": 6930, "kind": "kv", "rooms": 2, "price": 42500, "area": null, "floor": "3/5", "district": "вул. Вінницька", "street": "", "house": "", "text": "Квартира не кутова, третій поверх п'ятиповерхового будинку. Косметичний ремонт, усі зручності.", "feats": ["Не кутова", "3 поверх", "Усі зручності"], "status": "active", "img": "img/c/6930.webp", "ll": [49.88846, 28.59055], "exact": false}, {"id": 6904, "kind": "kv", "rooms": 3, "price": 56000, "area": null, "floor": "1/3", "district": "вул. Білопільська, район Вокзалу", "street": "", "house": "", "text": "Квартира не кутова, автономне опалення. Просторі кімнати й високі стелі, великий балкон і сухий погріб. Меблі й техніка залишаються.", "feats": ["Автономне опалення", "Високі стелі", "Погріб"], "status": "active", "img": "img/c/6904.webp", "ll": [49.88787, 28.62088], "exact": false}, {"id": 6742, "kind": "kv", "rooms": 2, "price": 45000, "area": 45, "floor": "5/5", "district": "район Ринку", "street": "", "house": "", "text": "Хрущовка в житловому стані. Автономне опалення, металопластикові вікна.", "feats": ["Автономне опалення", "Нові вікна", "Біля ринку"], "status": "active", "img": "img/c/6742.webp", "ll": null, "exact": false}, {"id": 6933, "kind": "kv", "rooms": 1, "price": 33700, "area": 31, "floor": "2/5", "district": "район М'ясокомбінату", "street": "", "house": "", "text": "Хрущовка в житловому стані, другий поверх, усі зручності.", "feats": ["2 поверх", "Усі зручності"], "status": "active", "img": "img/c/6933.webp", "ll": null, "exact": false}, {"id": 6929, "kind": "kv", "rooms": 3, "price": 42000, "area": null, "floor": "1/3", "district": "район п. Гагаріна", "street": "", "house": "", "text": "Сталінка на першому поверсі триповерхового будинку, газопічне опалення. Без ремонту, тож планування й оздоблення можна зробити під себе.", "feats": ["Сталінка", "Під ремонт"], "status": "active", "img": "img/c/6929.webp", "ll": null, "exact": false}, {"id": 6921, "kind": "kv", "rooms": 3, "price": 45000, "area": 48, "floor": "1/1", "district": "Корнилівка", "street": "", "house": "", "text": "Квартира з окремим входом, ремонт і меблі, усі зручності.", "feats": ["Окремий вхід", "Ремонт", "Меблі"], "status": "active", "img": "img/c/6921.webp", "ll": [49.91351, 28.6174], "exact": false}, {"id": 6871, "kind": "bud", "rooms": 4, "price": 89500, "area": 87, "floor": "1 поверх", "district": "Загребелля (Ортек)", "street": "", "house": "", "text": "Одноповерховий будинок у тихому районі. 6 соток приватизованої землі з фруктовим садом, два види опалення, світло, газ, вода, власний септик. Навіс для автомобіля, господарські будівлі, баня.", "feats": ["6 соток", "Сад", "Баня"], "status": "active", "img": "img/c/6871.webp", "ll": [49.90339, 28.5647], "exact": false}, {"id": 6812, "kind": "bud", "rooms": 3, "price": 60000, "area": 77, "floor": "1 поверх", "district": "Загребелля", "street": "", "house": "", "text": "Цегляний будинок із ремонтом, продається з меблями й технікою. Металопластикові вікна, нова електрика, двоконтурний газовий котел і діюча піч. 8 соток рівної приватизованої ділянки, цегляний гараж з оглядовою ямою, криниця, два погреби.", "feats": ["8 соток", "Гараж", "Меблі й техніка"], "status": "active", "img": "img/c/6812.webp", "ll": [49.8995, 28.56325], "exact": false}, {"id": 6761, "kind": "bud", "rooms": 4, "price": 68000, "area": 93.7, "floor": "1 поверх + мансарда", "district": "Новосілки", "street": "", "house": "", "text": "Будинок 1988-1990 років у житловому стані: 4 окремі кімнати, кухня, усі зручності, металопластикові вікна, камін. На ділянці 10 соток: цегляний гараж, літня кухня, криниця, погріб і бесідка.", "feats": ["10 соток", "Камін", "Гараж"], "status": "active", "img": "img/c/6761.webp", "ll": [49.88374, 28.56503], "exact": false}, {"id": 6926, "kind": "bud", "rooms": 3, "price": 37000, "area": 55.5, "floor": "1 поверх", "district": "район Ринку", "street": "", "house": "", "text": "Три кімнати, кухня й коридор, є місце під санвузол. Власна криниця, газове опалення, ділянка 18 соток. Поруч ринок, школа, садочок і лікарня. Можливий торг.", "feats": ["18 соток", "Газ", "Торг"], "status": "active", "img": "img/c/6926.webp", "ll": null, "exact": false}, {"id": 6762, "kind": "bud", "rooms": 2, "price": 38000, "area": 57.9, "floor": "1 поверх", "district": "Корнилівка", "street": "", "house": "", "text": "Дві кімнати, кухня, санвузол, коридор і передпокій. Індивідуальне газове опалення від двоконтурного котла, своя криниця й септик, гараж. Приватизована земля 4,3 сотки.", "feats": ["Гараж", "Свій котел", "4,3 сотки"], "status": "active", "img": "img/c/6762.webp", "ll": [49.90962, 28.61595], "exact": false}, {"id": 6867, "kind": "bud", "rooms": 3, "price": 25000, "area": 72.4, "floor": "1 поверх", "district": "с. Мирославка, 12 км від Бердичева", "street": "", "house": "", "text": "Будинок одразу при в'їзді в село: до автобусної зупинки 1 хвилина, до електрички 10, до річки 5, до лісу 2. Газове опалення і робочі кахельні грубки. Погріб, сараї, гараж, газифікована літня кухня, криниця. 25 соток під хатою і ще 17 соток городу. У селі школа, садочок, магазини й амбулаторія.", "feats": ["42 сотки", "Біля лісу й річки", "Газ"], "status": "active", "img": "img/c/6867.webp", "ll": null, "exact": false}, {"id": 6894, "kind": "bud", "rooms": 4, "price": 28500, "area": null, "floor": "2 поверхи", "district": "с. Скаківка, 14 км від Бердичева", "street": "", "house": "", "text": "Двоповерховий будинок поруч із лісом і річкою. Перший поверх: кухня, велика кімната й місце під санвузол; другий: три окремі кімнати; у цоколі великий гараж. 25 соток приватизованої землі, електрика, криниця, новий паркан.", "feats": ["25 соток", "2 поверхи", "Біля лісу"], "status": "active", "img": "img/c/6894.webp", "ll": null, "exact": false}, {"id": 6936, "kind": "bud", "rooms": 3, "price": 18500, "area": 68.9, "floor": "1 поверх", "district": "с. Хажин, 11 км від Бердичева", "street": "", "house": "", "text": "У будинку є світло й газ, зручностей немає, криниця у дворі. Понад 40 соток приватизованої землі, сарай, літня кухня, погріб.", "feats": ["40+ соток", "Газ", "Криниця"], "status": "active", "img": "img/c/6936.webp", "ll": null, "exact": false}], "pages": [{"url": "index.html", "title": "Нерухомість Бердичів: купити, продати квартиру чи будинок | АН «Централ»", "desc": "Агенція нерухомості «Централ» у Бердичеві: квартири й будинки на продаж з фото, цінами та картою, допомога з продажем житла і супровід угоди. Тел. 067-8008-555."}, {"url": "kupyty-kvartyru-berdychiv.html", "title": "Купити квартиру Бердичів: ціни, фото, карта | АН «Централ»", "desc": "Квартири на продаж у Бердичеві: 1-, 2- і 3-кімнатні, з ремонтом і без, від 33 700 $. Фото, поверх, район і точка на карті. Підбір і перевірка документів."}, {"url": "kupyty-budynok-berdychiv.html", "title": "Купити будинок Бердичів: ціни, фото, ділянки | АН «Централ»", "desc": "Будинки на продаж у Бердичеві та районі: з ділянкою, газом, ремонтом. Ціни від 18 500 $. Фото, площа, сотки і район на карті. Перевірка документів на землю."}, {"url": "orenda-kvartyry-berdychiv.html", "title": "Оренда квартири Бердичів: зняти квартиру надовго | АН «Централ»", "desc": "Оренда квартири в Бердичеві: допоможемо зняти квартиру надовго або здати свою. Перевірка власника, договір, акт передачі. Тел. 067-8008-555."}, {"url": "kupyty-2-kimnatnu-kvartyru-berdychiv.html", "title": "Купити 2 кімнатну квартиру в Бердичеві: ціни, фото | АН «Централ»", "desc": "Двокімнатні квартири на продаж у Бердичеві: хрущовки, «чешки», квартири з ремонтом. Ціни від 42 500 $, фото, поверх і район. Тел. 067-8008-555."}, {"url": "kupyty-odnokimnatnu-kvartyru-berdychiv.html", "title": "Купити однокімнатну квартиру в Бердичеві | АН «Централ»", "desc": "1-кімнатні квартири на продаж у Бердичеві: з ремонтом і в житловому стані, від 33 700 $. Фото, поверх, район. Підходять для життя і під оренду."}, {"url": "kupyty-3-kimnatnu-kvartyru-berdychiv.html", "title": "Купити 3 кімнатну квартиру в Бердичеві | АН «Централ»", "desc": "Трикімнатні квартири на продаж у Бердичеві: з євроремонтом, з окремим входом, сталінки. Ціни від 42 000 $, фото і район. Тел. 067-8008-555."}, {"url": "kupyty-budynok-berdychiv-novi-oholoshennia.html", "title": "Купити будинок в Бердичеві нові оголошення | АН «Централ»", "desc": "Нові оголошення про продаж будинків у Бердичеві та районі: найсвіжіші зверху. Фото, ціни, площа і ділянка. Підпишіться на Telegram, щоб бачити першим."}, {"url": "kupyty-budynok-berdychiv-nedorogo.html", "title": "Купити будинок в Бердичеві недорого: від 18 500 $ | АН «Централ»", "desc": "Недорогі будинки в Бердичеві та селах поруч: від 18 500 $, з газом, ділянками і криницею. Фото й ціни. Чи реально знайти будинок до 8000 доларів."}, {"url": "kupyty-kvartyru-berdychiv-nedorogo.html", "title": "Купити квартиру в Бердичеві недорого: від 33 700 $ | АН «Централ»", "desc": "Недорогі квартири в Бердичеві: 1-, 2- і 3-кімнатні до 45 000 $. Фото, поверх, район. Підкажемо, де можна заощадити, а де ні."}, {"url": "kupyty-chastynu-budynku-berdychiv.html", "title": "Купити частину будинку Бердичів: пів будинку | АН «Централ»", "desc": "Купівля частини будинку в Бердичеві: половина будинку з окремим входом і подвір'ям. Що перевірити в документах і як не посваритися з сусідами-співвласниками."}, {"url": "kupyty-harazh-berdychiv.html", "title": "Купити гараж Бердичів: у кооперативі чи у дворі | АН «Централ»", "desc": "Купівля гаража в Бердичеві: гараж у кооперативі чи у дворі, капітальний чи металевий. Які документи перевірити. Залиште заявку на підбір."}, {"url": "kupyty-dachu-berdychiv.html", "title": "Купити дачу Бердичів: дача чи сільський будинок | АН «Централ»", "desc": "Купівля дачі біля Бердичева: на що дивитися в дачному кооперативі, документи на садову ділянку, і коли краще купити сільський будинок з землею."}, {"url": "kupyty-zemelnu-dilianku-berdychiv.html", "title": "Купити земельну ділянку Бердичів: під будинок, сад | АН «Централ»", "desc": "Купівля земельної ділянки в Бердичеві та районі: під будівництво будинку, садівництво, господарство. Цільове призначення, кадастр, комунікації."}, {"url": "prodaty-kvartyru-berdychiv.html", "title": "Продати квартиру Бердичів за ринковою ціною | АН «Централ»", "desc": "Продаж квартири в Бердичеві з агенцією «Централ»: оцінка ціни, фото й відео, реклама в соцмережах, покази і супровід угоди. Тел. 067-8008-555."}, {"url": "prodaty-budynok-berdychiv.html", "title": "Продати будинок Бердичів і район: оцінка, покупці | АН «Централ»", "desc": "Продаж будинку в Бердичеві та Бердичівському районі: оцінка, фото й відео будинку й ділянки, реклама, покази, супровід угоди. Тел. 067-8008-555."}, {"url": "rieltor-berdychiv.html", "title": "Ріелтор Бердичів: підбір, продаж, супровід угоди | АН «Централ»", "desc": "Послуги ріелтора в Бердичеві: підбір квартири чи будинку, продаж житла, перевірка документів і супровід угоди в нотаріуса. Агенція «Централ», тел. 067-8008-555."}, {"url": "ahentsiia-nerukhomosti-central-berdychiv.html", "title": "Агенція нерухомості «Централ» Бердичів: офіс, команда", "desc": "Агенція нерухомості «Централ» (CENTRAL) у Бердичеві: офіс на вул. Шевченка, 15/25-В, команда ріелторів, купівля, продаж і оренда нерухомості."}, {"url": "ahentsiia-nerukhomosti-berdychiv.html", "title": "Агенція нерухомості Бердичів: купівля, продаж, оренда | «Централ»", "desc": "Агенція (агентство) нерухомості в Бердичеві «Централ»: купівля і продаж квартир, будинків, ділянок, оренда, супровід угод. Офіс на вул. Шевченка, 15/25-В."}], "articles": [{"id": 1, "title": "Які документи потрібні для продажу квартири в Україні", "cat": "Продавцям", "author": "", "status": "published", "date": "2026-12-30", "slug": "stattia-dokumenty-dlia-prodazhu-kvartyry"}, {"id": 2, "title": "Як підготувати квартиру чи будинок до продажу: 8 кроків", "cat": "Продавцям", "author": "", "status": "published", "date": "2026-12-30", "slug": "stattia-yak-pidhotuvaty-zhytlo-do-prodazhu"}, {"id": 3, "title": "Як перевірити квартиру перед купівлею: чек-лист покупця", "cat": "Покупцям", "author": "", "status": "published", "date": "2026-12-30", "slug": "stattia-yak-pereviryty-kvartyru-pered-kupivleiu"}], "settings": {"phone": "067-8008-555", "street": "вул. Шевченка, 15/25-В", "hours": "Пн-Пт 9:30-17:00, Сб 9:30-13:00, Нд вихідний", "telegram": "https://t.me/neruhomist_brd", "instagram": "https://www.instagram.com/central_berdychiv/", "facebook": "https://www.facebook.com/profile.php?id=61587848829816", "tiktok": "https://www.tiktok.com/@neryhomist_berdychiv", "gmaps": "(посилання на профіль у Google Maps)"}, "team": [], "areas": {"Червона Гора": [49.87716, 28.58814], "Корнилівка": [49.91227, 28.61578], "Загребелля": [49.90215, 28.56308], "Новосілки": [49.88225, 28.56308]}, "streets": {"вул. Вінницька": [[49.89342, 28.58265], [49.8901, 28.58591], [49.88883, 28.58986], [49.88645, 28.59432], [49.88164, 28.59209]], "вул. Білопільська": [[49.89198, 28.61492], [49.88988, 28.61544], [49.888, 28.62041], [49.88579, 28.62857]]}};
+const KEY='central-admin-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
+if(!S)S=structuredClone(SEED);
+const H=window.claude?.hot;
+function save(msg){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}H?.snapshot?.(()=>({S,view,editId}));if(msg)toast(msg)}
+const $=s=>document.querySelector(s),m=$('#m');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const money=n=>Number(n||0).toLocaleString('uk-UA').replace(/\u00a0/g,' ')+' $';
+const ST={active:'на сайті',sold:'продано',hidden:'прихований',draft:'чернетка',published:'опубліковано'};
+const kindW=o=>o.kind=='kv'?(o.rooms||'?')+'-кімн. квартира':(o.kind=='bud'?'Будинок':(o.kind=='land'?'Ділянка':'Комерція'));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+let view='objects',editId=null,map=null;
+const DEMO='<p class="demo">Прототип: зміни зберігаються лише у вашому браузері, щоб показати, як це працюватиме. На робочому сайті кнопка «Зберегти» одразу оновлює сторінку для всіх, без програміста.</p>';
+function go(v,id){view=v;editId=id??null;for(const b of document.querySelectorAll('aside button'))b.setAttribute('aria-current',b.dataset.v==v||(v=='edit'&&b.dataset.v=='edit'&&!id));R[v]();save();scrollTo(0,0)}
+for(const b of document.querySelectorAll('aside button'))b.addEventListener('click',()=>go(b.dataset.v));
+
+const R={};
+R.objects=()=>{const q=(R.q||'').toLowerCase();
+ const rows=S.objects.filter(o=>!q||(o.district+' '+o.id+' '+kindW(o)).toLowerCase().includes(q)).map(o=>`<tr><td><img src="${esc(o.img)}" alt="" onerror="this.style.visibility='hidden'"></td><td>${o.id}</td><td>${esc(kindW(o))}</td><td><b>${money(o.price)}</b></td><td>${esc(o.district)}</td><td><span class="st ${o.status}">${ST[o.status]}</span></td><td>${o.ll?(o.exact?'точно':'приблизно'):'<span class="cnt">немає</span>'}</td><td><button class="lnk" data-e="${o.id}">Редагувати</button></td></tr>`).join('');
+ m.innerHTML=`<h1>Об'єкти</h1>${DEMO}<div class="bar"><button class="btn" id="add">+ Додати об'єкт</button><input id="q" placeholder="Пошук: район, номер, тип" value="${esc(R.q||'')}" style="max-width:320px"><span class="cnt">Усього: ${S.objects.length}, на сайті: ${S.objects.filter(o=>o.status=='active').length}</span></div>
+ <div class="scroll"><table><thead><tr><th>Фото</th><th>№</th><th>Тип</th><th>Ціна</th><th>Район / адреса</th><th>Статус</th><th>Карта</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+ $('#add').onclick=()=>go('edit');$('#q').oninput=e=>{R.q=e.target.value;R.objects();const i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)};
+ for(const b of m.querySelectorAll('[data-e]'))b.onclick=()=>go('edit',+b.dataset.e);};
+
+R.edit=()=>{const o=editId?S.objects.find(x=>x.id==editId):{id:Math.max(...S.objects.map(x=>x.id))+1,kind:'kv',rooms:1,price:'',area:'',floor:'',district:'',street:'',house:'',text:'',feats:[],status:'draft',img:'',ll:null,exact:false,photos:[]};
+ const isNew=!editId;
+ m.innerHTML=`<h1>${isNew?'Новий об\'єкт':'Об\'єкт №'+o.id}</h1>${DEMO}<form id="of" class="two"><div class="card">
+ <div class="grid3"><div class="f"><label for="kind">Тип</label><select id="kind"><option value="kv">Квартира</option><option value="bud">Будинок</option><option value="land">Ділянка</option><option value="com">Комерція</option></select></div>
+ <div class="f"><label for="rooms">Кімнат</label><input id="rooms" type="number" min="0" inputmode="numeric" value="${esc(o.rooms)}"></div>
+ <div class="f"><label for="status">Статус</label><select id="status"><option value="active">На сайті</option><option value="draft">Чернетка</option><option value="hidden">Прихований</option><option value="sold">Продано</option></select></div></div>
+ <div class="grid3"><div class="f"><label for="price">Ціна, $</label><input id="price" type="number" min="0" inputmode="numeric" value="${esc(o.price)}"></div>
+ <div class="f"><label for="area">Площа, м²</label><input id="area" type="number" step="0.1" value="${esc(o.area)}"></div>
+ <div class="f"><label for="floor">Поверх</label><input id="floor" value="${esc(o.floor)}" placeholder="3/5"></div></div>
+ <div class="f"><label for="district">Район або село</label><input id="district" value="${esc(o.district)}" placeholder="Червона Гора / с. Хажин"></div>
+ <div class="grid2"><div class="f"><label for="street">Вулиця</label><input id="street" value="${esc(o.street)}" placeholder="вул. Вінницька"></div>
+ <div class="f"><label for="house">Номер будинку</label><input id="house" value="${esc(o.house)}" placeholder="можна не вказувати"><div class="hint">З номером точка на карті точна, без нього приблизна, по вулиці.</div></div></div>
+ <div class="f"><label for="text">Опис</label><textarea id="text">${esc(o.text)}</textarea></div>
+ <div class="f"><label for="feats">Переваги (через кому)</label><input id="feats" value="${esc((o.feats||[]).join(', '))}" placeholder="Євроремонт, Меблі, Поруч ринок"></div>
+ <div class="f"><label for="ph">Фото (перше стане головним)</label><input id="ph" type="file" accept="image/*" multiple><div class="thumbs" id="th">${o.img?`<img src="${esc(o.img)}" alt="">`:''}</div><div class="hint">Сайт сам стисне фото й підпише alt за типом і районом.</div></div>
+ <div class="bar"><button class="btn" type="submit">Зберегти</button><button class="btn s" type="button" id="cancel">Скасувати</button>${isNew?'':'<button class="btn o" type="button" id="sold">Позначити продано</button>'}</div></div>
+ <div><div class="card"><h2 style="margin-top:0">Точка на карті</h2><div id="pmap"></div><div class="hint" id="pinfo">Клацніть на карті, щоб поставити точку. Сірі точки - інші об'єкти.</div>
+ <label style="margin-top:10px;display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="exact" style="width:auto;min-height:0"> Точна адреса (показувати будинок, а не вулицю)</label></div>
+ <div class="card" style="margin-top:16px"><h2 style="margin-top:0">Як побачить Google</h2><div class="snip"><div class="u" id="su"></div><div class="t" id="stt"></div><div class="d" id="sd"></div></div>
+ <div class="hint">Заголовок, опис, адреса сторінки й розмітка для Google генеруються самі. Їх можна змінити вручну.</div>
+ <div class="f" style="margin-top:10px"><label for="seot">SEO-заголовок</label><input id="seot" value="${esc(o.seot||'')}" placeholder="авто"><span class="cnt" id="ct"></span></div>
+ <div class="f"><label for="seod">SEO-опис</label><textarea id="seod" style="min-height:80px" placeholder="авто">${esc(o.seod||'')}</textarea><span class="cnt" id="cd"></span></div></div></div></form>`;
+ $('#kind').value=o.kind;$('#status').value=o.status;$('#exact').checked=!!o.exact;
+ let ll=o.ll,photos=o.photos||[];
+ const f=$('#of');
+ function auto(){const k=$('#kind').value,r=$('#rooms').value,d=$('#district').value||'Бердичів',st=$('#street').value;
+  const w=k=='kv'?`Продаж ${r||''}-кімнатної квартири`:k=='bud'?'Продаж будинку':k=='land'?'Продаж ділянки':'Продаж комерційної нерухомості';
+  const t=($('#seot').value||`${w}: ${st||d}, Бердичів - ${money($('#price').value)} | АН «Централ»`);
+  const ds=($('#seod').value||`${w}, ${st||d}. ${($('#text').value||'').slice(0,100)}... Ціна ${money($('#price').value)}. Тел. ${S.settings.phone}.`);
+  $('#stt').textContent=t;$('#sd').textContent=ds;$('#su').textContent='neryhomist-brd.com › obiekt-'+o.id;
+  const ct=$('#ct'),cd=$('#cd');ct.textContent=t.length+' / 60 знаків';ct.className='cnt'+(t.length>65?' bad':'');cd.textContent=ds.length+' / 160 знаків';cd.className='cnt'+(ds.length>165?' bad':'');}
+ f.addEventListener('input',auto);auto();
+ $('#ph').onchange=e=>{photos=[];$('#th').innerHTML='';for(const file of e.target.files){const u=URL.createObjectURL(file);photos.push(u);const i=new Image();i.src=u;i.alt='';$('#th').append(i)}};
+ if(map){map.remove();map=null}
+ map=L.map('pmap',{minZoom:13,maxZoom:16,maxBounds:[[49.862,28.535],[49.927,28.638]]}).setView(ll||[49.897,28.592],ll?15:13);
+ L.tileLayer('tiles/{z}/{x}/{y}.webp',{minNativeZoom:14,maxNativeZoom:14,bounds:[[49.86632,28.54248],[49.92294,28.63037]],attribution:'&copy; OpenStreetMap'}).addTo(map);
+ const icon=c=>L.divIcon({className:'',html:'<div class="pin '+c+'"></div>',iconSize:[18,18],iconAnchor:[9,9]});
+ for(const x of S.objects)if(x.ll&&x.id!=o.id)L.marker(x.ll,{icon:icon('g')}).addTo(map).bindTooltip(money(x.price)+' · '+x.district);
+ let mk=ll?L.marker(ll,{icon:icon(''),draggable:true}).addTo(map):null;
+ function setp(p){ll=[+p.lat.toFixed(5),+p.lng.toFixed(5)];if(mk)mk.setLatLng(p);else{mk=L.marker(p,{icon:icon(''),draggable:true}).addTo(map);mk.on('dragend',e=>setp(e.target.getLatLng()))}$('#pinfo').textContent='Точка: '+ll.join(', ')+'. Можна перетягнути.'}
+ if(mk)mk.on('dragend',e=>setp(e.target.getLatLng()));
+ map.on('click',e=>setp(e.latlng));
+ $('#cancel').onclick=()=>go('objects');
+ if($('#sold'))$('#sold').onclick=()=>{o.status='sold';save('Позначено як продано');go('objects')};
+ f.onsubmit=e=>{e.preventDefault();const n={...o,kind:$('#kind').value,rooms:+$('#rooms').value||null,status:$('#status').value,price:+$('#price').value||0,area:+$('#area').value||null,floor:$('#floor').value,district:$('#district').value,street:$('#street').value,house:$('#house').value,text:$('#text').value,feats:$('#feats').value.split(',').map(s=>s.trim()).filter(Boolean),ll,exact:$('#exact').checked,seot:$('#seot').value,seod:$('#seod').value};
+  if(photos.length)n.img=photos[0];
+  if(!n.price||!n.district){toast('Вкажіть ціну й район');return}
+  if(isNew)S.objects.unshift(n);else Object.assign(o,n);save(isNew?'Об\'єкт додано':'Збережено');go('objects')};
+ setTimeout(()=>map.invalidateSize(),50);};
+
+R.articles=()=>{const rows=S.articles.map(a=>`<tr><td><b>${esc(a.title)}</b><div class="cnt">/${esc(a.slug)}</div></td><td>${esc(a.cat)}</td><td>${a.author?esc(a.author):'<span class="cnt">не вказано</span>'}</td><td>${esc(a.date)}</td><td><span class="st ${a.status}">${ST[a.status]}</span></td><td><button class="lnk" data-a="${a.id}">Редагувати</button></td></tr>`).join('');
+ m.innerHTML=`<h1>Статті й новини</h1>${DEMO}<div class="bar"><button class="btn" id="na">+ Нова стаття</button><span class="cnt">Блок «Корисне від агенції» на головній показує 3 останні статті автоматично.</span></div>
+ <div class="scroll"><table><thead><tr><th>Заголовок</th><th>Рубрика</th><th>Автор</th><th>Дата</th><th>Статус</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+ $('#na').onclick=()=>R.art(null);for(const b of m.querySelectorAll('[data-a]'))b.onclick=()=>R.art(+b.dataset.a);};
+R.art=id=>{const a=id?S.articles.find(x=>x.id==id):{id:Math.max(0,...S.articles.map(x=>x.id))+1,title:'',slug:'',cat:'Новини',author:'',status:'draft',date:new Date().toLocaleDateString('sv'),body:''};
+ const team=S.team.map(t=>`<option>${esc(t.name)}</option>`).join('');
+ m.innerHTML=`<h1>${id?'Редагування статті':'Нова стаття'}</h1>${DEMO}<form id="af" class="card">
+ <div class="f"><label for="at">Заголовок (H1)</label><input id="at" value="${esc(a.title)}"></div>
+ <div class="grid3"><div class="f"><label for="ac">Рубрика</label><select id="ac"><option>Новини</option><option>Продавцям</option><option>Покупцям</option><option>Інтерв'ю</option></select></div>
+ <div class="f"><label for="aa">Автор</label><select id="aa"><option value="">не вказано</option>${team}</select><div class="hint">Авторів додають у розділі «Команда».</div></div>
+ <div class="f"><label for="ad">Дата</label><input id="ad" type="date" value="${esc(a.date)}"></div></div>
+ <div class="f"><label>Текст</label><div class="tb"><button type="button" class="btn s" data-c="formatBlock" data-v="h2">H2</button><button type="button" class="btn s" data-c="bold"><b>Ж</b></button><button type="button" class="btn s" data-c="insertUnorderedList">Список</button><select id="lk" aria-label="Вставити посилання" style="width:auto;min-height:36px;font-size:14px"><option value="">Посилання на сторінку…</option><option value="kupyty-kvartyru-berdychiv.html">Купити квартиру</option><option value="kupyty-budynok-berdychiv.html">Купити будинок</option><option value="prodaty-kvartyru-berdychiv.html">Продати квартиру</option><option value="prodaty-budynok-berdychiv.html">Продати будинок</option><option value="rieltor-berdychiv.html">Ріелтор</option><option value="ahentsiia-nerukhomosti-berdychiv.html">Агенція нерухомості</option><option value="obiekty.html">Усі об'єкти</option></select><button type="button" class="btn s" id="img">Фото</button></div>
+ <div class="ed" id="ab" contenteditable="true">${a.body||'<p>Текст статті...</p>'}</div><div class="hint">Посилання на сторінки «Купити квартиру», «Продати будинок» тощо допомагають і читачам, і Google.</div></div>
+ <div class="grid2"><div class="f"><label for="as">Адреса сторінки</label><input id="as" value="${esc(a.slug)}" placeholder="авто з заголовка"></div><div class="f"><label for="ast">Статус</label><select id="ast"><option value="draft">Чернетка</option><option value="published">Опубліковано</option></select></div></div>
+ <div class="bar"><button class="btn" type="submit">Зберегти</button><button class="btn s" type="button" id="back">Назад</button></div></form>`;
+ $('#ac').value=a.cat;$('#aa').value=a.author;$('#ast').value=a.status;
+ for(const b of m.querySelectorAll('[data-c]'))b.onclick=()=>document.execCommand(b.dataset.c,false,b.dataset.v?'<'+b.dataset.v+'>':null);
+ $('#lk').onchange=e=>{if(e.target.value){document.execCommand('createLink',false,e.target.value);toast('Виділений текст став посиланням');e.target.value=''}};
+ $('#img').onclick=()=>toast('На робочому сайті тут відкриється вибір фото');
+ $('#back').onclick=()=>go('articles');
+ const tr={'а':'a','б':'b','в':'v','г':'h','ґ':'g','д':'d','е':'e','є':'ie','ж':'zh','з':'z','и':'y','і':'i','ї':'i','й':'i','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ь':'','ю':'iu','я':'ia',"'":'','’':''};
+ const slug=t=>'stattia-'+t.toLowerCase().split('').map(c=>tr[c]??c).join('').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+ $('#af').onsubmit=e=>{e.preventDefault();const n={...a,title:$('#at').value,cat:$('#ac').value,author:$('#aa').value,date:$('#ad').value,body:$('#ab').innerHTML,status:$('#ast').value};n.slug=$('#as').value||slug(n.title);
+  if(!n.title){toast('Вкажіть заголовок');return}if(id)Object.assign(a,n);else S.articles.unshift(n);save('Статтю збережено');go('articles')};};
+
+R.pages=()=>{m.innerHTML=`<h1>Сторінки й SEO</h1>${DEMO}<p>Заголовок і опис, які Google показує в пошуку. Рекомендовано до 60 і 160 знаків.</p>`+S.pages.map((p,i)=>`<div class="card" style="margin-bottom:14px"><div class="cnt">/${esc(p.url.replace('.html','').replace('index',''))}</div>
+ <div class="f"><label for="pt${i}">Title</label><input id="pt${i}" data-i="${i}" data-k="title" value="${esc(p.title)}"><span class="cnt"></span></div>
+ <div class="f"><label for="pd${i}">Description</label><textarea id="pd${i}" data-i="${i}" data-k="desc" style="min-height:70px">${esc(p.desc)}</textarea><span class="cnt"></span></div></div>`).join('')+'<button class="btn" id="sp">Зберегти</button>';
+ const upd=el=>{const lim=el.dataset.k=='title'?60:160;const c=el.nextElementSibling;c.textContent=el.value.length+' / '+lim;c.className='cnt'+(el.value.length>lim+5?' bad':'')};
+ for(const el of m.querySelectorAll('[data-k]')){upd(el);el.oninput=()=>{S.pages[el.dataset.i][el.dataset.k]=el.value;upd(el)}}
+ $('#sp').onclick=()=>save('SEO збережено');};
+
+R.reviews=()=>{m.innerHTML=`<h1>Відгуки</h1>${DEMO}<div class="card"><p><b>Відгуки підтягуються з профілю агенції в Google Maps автоматично</b>, раз на добу. Вручну їх не пишемо і текст не змінюємо.</p>
+ <p>Тут можна лише вибрати, які з них показувати на головній, і скільки штук.</p><div class="f" style="max-width:240px"><label for="rn">Показувати на головній</label><select id="rn"><option>3</option><option>6</option><option>9</option></select></div>
+ <p class="hint">Щоб нових відгуків було більше, після угоди надсилайте клієнту посилання «Залишити відгук» з контактів сайту.</p></div>`;};
+
+R.team=()=>{const cards=S.team.map((t,i)=>`<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.role)}</td><td>${esc(t.about)}</td><td><button class="lnk" data-d="${i}">Прибрати</button></td></tr>`).join('');
+ m.innerHTML=`<h1>Команда</h1>${DEMO}<p>Працівники з'являються на сторінці «Команда» і як автори статей. Додавайте лише тих, хто погодився.</p>
+ ${S.team.length?`<div class="scroll"><table><thead><tr><th>Ім'я</th><th>Посада</th><th>Про себе</th><th></th></tr></thead><tbody>${cards}</tbody></table></div>`:'<p class="hint">Поки нікого не додано.</p>'}
+ <form id="tf" class="card" style="margin-top:16px"><h2 style="margin-top:0">Додати працівника</h2><div class="grid2"><div class="f"><label for="tn">Ім'я та прізвище</label><input id="tn"></div><div class="f"><label for="tr">Посада</label><input id="tr" placeholder="Ріелтор"></div></div>
+ <div class="f"><label for="ta">Коротко про досвід</label><textarea id="ta" style="min-height:80px"></textarea></div><div class="f"><label for="tp">Фото</label><input id="tp" type="file" accept="image/*"></div><button class="btn">Додати</button></form>`;
+ $('#tf').onsubmit=e=>{e.preventDefault();if(!$('#tn').value){toast('Вкажіть ім\'я');return}S.team.push({name:$('#tn').value,role:$('#tr').value,about:$('#ta').value});save('Додано');R.team()};
+ for(const b of m.querySelectorAll('[data-d]'))b.onclick=()=>{S.team.splice(+b.dataset.d,1);save('Прибрано');R.team()};};
+
+R.settings=()=>{const s=S.settings,F=[['phone','Телефон'],['street','Адреса офісу'],['hours','Графік роботи'],['telegram','Telegram-канал'],['instagram','Instagram'],['facebook','Facebook'],['tiktok','TikTok'],['gmaps','Google Maps']];
+ m.innerHTML=`<h1>Контакти й налаштування</h1>${DEMO}<form id="sf" class="card">${F.map(([k,l])=>`<div class="f"><label for="s_${k}">${l}</label><input id="s_${k}" value="${esc(s[k])}"></div>`).join('')}
+ <p class="hint">Ці дані одразу оновлюються в шапці, футері, на сторінці «Контакти» і в розмітці для Google.</p><button class="btn">Зберегти</button> <button class="btn s" type="button" id="rst">Скинути демо-дані</button></form>`;
+ $('#sf').onsubmit=e=>{e.preventDefault();for(const [k] of F)s[k]=$('#s_'+k).value;save('Налаштування збережено')};
+ $('#rst').onclick=()=>{S=structuredClone(SEED);save('Демо-дані відновлено');go('objects')};};
+
+function start(d){if(d&&d.S){S=d.S;view=d.view||'objects';editId=d.editId??null}go(view,editId)}
+H?.ready?H.ready(start):start(H?.data??{});
+}</script></body></html>
