@@ -67,7 +67,7 @@ details.burger nav a{padding:12px 4px;border-bottom:1px solid var(--line);text-d
 .rhead{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-bottom:18px}
 .rhead .big{font:800 40px/1 Montserrat,system-ui,sans-serif}
 /* crumbs */
-.crumbs{font-size:14px;color:var(--mute);padding:14px 0 0}
+.crumbs{font-size:14px;color:var(--mute);padding-top:14px}
 .crumbs a{color:var(--mute)}
 /* cards */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
