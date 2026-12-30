@@ -36,7 +36,7 @@ nav.m a:hover,nav.m a[aria-current]{background:var(--soft);color:var(--red2)}
 .call{background:var(--red);color:#fff!important;text-decoration:none;font-weight:700;padding:11px 16px;border-radius:10px;white-space:nowrap}
 .call:hover{background:var(--red2)}
 details.burger{display:none;margin-left:auto}
-details.burger summary{list-style:none;cursor:pointer;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-weight:700}
+details.burger summary{list-style:none;cursor:pointer;padding:10px 14px;border:1px solid var(--red);border-radius:10px;font-weight:700;background:var(--red);color:#fff}details.burger[open] summary,details.burger summary:hover{background:var(--red2);border-color:var(--red2)}
 details.burger summary::-webkit-details-marker{display:none}
 details.burger nav{position:absolute;left:0;right:0;top:68px;background:#fff;border-bottom:1px solid var(--line);padding:8px 20px 16px;display:grid}
 details.burger nav a{padding:12px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600}
