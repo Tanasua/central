@@ -67,7 +67,7 @@ details.burger nav a{padding:12px 4px;border-bottom:1px solid var(--line);text-d
 .rhead{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-bottom:18px}
 .rhead .big{font:800 40px/1 Montserrat,system-ui,sans-serif}
 /* crumbs */
-.crumbs{font-size:14px;color:var(--mute);padding-top:14px}
+.crumbs{font-size:14px;color:var(--mute);padding:14px 0 0}
 .crumbs a{color:var(--mute)}
 /* cards */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
@@ -182,3 +182,9 @@ html{scroll-padding-top:130px}
 /* карта на головній */
 .imap{height:380px;border-radius:14px;border:1px solid var(--line);background:#f2efe9;margin:18px 0 6px;display:grid;place-items:center;color:var(--mute);overflow:hidden;position:relative;z-index:0}
 @media(max-width:600px){.imap{height:300px}}
+.ava{aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--soft)}
+.ava img,.ava svg{display:block;width:100%;height:100%;object-fit:cover}
+.rc>a:first-child{display:block;margin-bottom:4px}
+.rl{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:start;padding-top:18px}
+.rl h1{margin-top:0}.rl ul{padding-left:18px;color:var(--ink)}.rl .btn{margin:4px 6px 4px 0}
+@media(max-width:700px){.rl{grid-template-columns:1fr}.rl .ava{max-width:260px}}
